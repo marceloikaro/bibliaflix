@@ -1,0 +1,5 @@
+{
+  "name": "BibleFlix",
+  "description": "Uma experiência de navegação na Bíblia com estilo de streaming, com resumos gerados por IA e um versículo do dia para inspiração diária.",
+  "requestFramePermissions": []
+}
