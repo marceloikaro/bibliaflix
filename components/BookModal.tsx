@@ -1,16 +1,18 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { getBookSummary } from '../services/geminiService';
 import { getChapter } from '../services/bibleService';
-import type { Book, ChapterContent } from '../types';
+import type { Book, ChapterContent, Verse } from '../types';
 import { Spinner } from './Spinner';
-import { CloseIcon } from './icons';
+import { CloseIcon, HeartIcon, HeartFilledIcon } from './icons';
 
 interface BookModalProps {
   book: Book;
   onClose: () => void;
+  favorites: Verse[];
+  onToggleFavorite: (verse: Verse) => void;
 }
 
-export const BookModal: React.FC<BookModalProps> = ({ book, onClose }) => {
+export const BookModal: React.FC<BookModalProps> = ({ book, onClose, favorites, onToggleFavorite }) => {
   const [summary, setSummary] = useState('');
   const [summaryLoading, setSummaryLoading] = useState(true);
   const [selectedChapter, setSelectedChapter] = useState<number | null>(null);
@@ -37,7 +39,6 @@ export const BookModal: React.FC<BookModalProps> = ({ book, onClose }) => {
   }, [fetchSummary]);
 
   useEffect(() => {
-    // Fecha o modal ao pressionar a tecla Esc
     const handleEsc = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         onClose();
@@ -55,6 +56,10 @@ export const BookModal: React.FC<BookModalProps> = ({ book, onClose }) => {
   }
 
   const chapters = Array.from({ length: book.chapters }, (_, i) => i + 1);
+
+  const isFavorite = (verse: Verse) => {
+      return favorites.some(f => f.reference === verse.reference);
+  };
 
   return (
     <div 
@@ -98,9 +103,24 @@ export const BookModal: React.FC<BookModalProps> = ({ book, onClose }) => {
                     <h3 className="text-xl font-semibold mb-4 text-netflix-red">Leitura: {book.name} {selectedChapter}</h3>
                     {chapterLoading ? <Spinner/> : (
                         <div className="space-y-4 text-light-secondary dark:text-gray-300 max-h-96 overflow-y-auto pr-4">
-                            {chapterContent?.verses.map(verse => (
-                                <p key={verse.verse}><sup className="font-bold text-gray-400 dark:text-gray-500 mr-1">{verse.verse}</sup>{verse.text}</p>
-                            ))}
+                            {chapterContent?.verses.map(verse => {
+                                const fav = isFavorite(verse);
+                                return (
+                                    <div key={verse.verse} className="flex items-start gap-2 hover:bg-black/5 dark:hover:bg-white/5 p-2 rounded transition-colors group">
+                                        <button 
+                                            onClick={() => onToggleFavorite(verse)}
+                                            className={`mt-1 opacity-0 group-hover:opacity-100 transition-opacity focus:opacity-100 ${fav ? 'opacity-100 text-netflix-red' : 'text-gray-400 hover:text-netflix-red'}`}
+                                            title={fav ? "Remover dos favoritos" : "Adicionar aos favoritos"}
+                                        >
+                                            {fav ? <HeartFilledIcon className="h-4 w-4" /> : <HeartIcon className="h-4 w-4" />}
+                                        </button>
+                                        <p className="flex-1">
+                                            <sup className="font-bold text-gray-400 dark:text-gray-500 mr-1">{verse.verse}</sup>
+                                            {verse.text}
+                                        </p>
+                                    </div>
+                                );
+                            })}
                         </div>
                     )}
                 </div>
